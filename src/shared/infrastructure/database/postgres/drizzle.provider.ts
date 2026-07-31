@@ -2,11 +2,11 @@ import { ConfigService } from '@nestjs/config';
 import postgres from 'postgres';
 import { drizzle, PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import { sql } from 'drizzle-orm';
-// import * as schema from './schema';
+import * as schema from './schema';
 
 export const DRIZZLE = Symbol('DRIZZLE');
 
-export type DrizzleDB = PostgresJsDatabase<any>;
+export type DrizzleDB = PostgresJsDatabase<typeof schema>;
 
 export const DrizzleProvider = {
   provide: DRIZZLE,
@@ -17,7 +17,7 @@ export const DrizzleProvider = {
     );
     const client = postgres(connectionString);
     const db = drizzle(client, {
-      // schema,
+      schema,
     });
     await db.execute(sql`SELECT 1`);
     console.log('Connected to Postgres database');
