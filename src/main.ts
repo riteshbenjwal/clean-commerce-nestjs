@@ -6,7 +6,7 @@ import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DomainExceptionFilter } from './shared/infrastructure/filters/domain-exception.filter';
 import { ApplicationExceptionFilter } from './shared/infrastructure/filters/application-exception.filter';
-import { createFileRotatingNestLogger } from './shared/infrastructure/logging';
+// import { createFileRotatingNestLogger } from './shared/infrastructure/logging';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {

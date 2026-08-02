@@ -1,5 +1,5 @@
-// import { CustomerRegisteredEvent } from '../../../product/domain/events/customer-registered.event';
 import { AggregateRoot } from '../../../shared/domain/aggregate-root';
+import { CustomerRegisteredEvent } from '../events/customer-registered.event';
 import { CustomerId } from '../value-objects/customer-id.vo';
 import { Email } from '../value-objects/email.vo';
 
@@ -56,9 +56,9 @@ export class Customer extends AggregateRoot {
       updatedAt: now,
     });
 
-    // customer.apply(
-    //   new CustomerRegisteredEvent(id.getValue(), email.getValue(), firstName),
-    // );
+    customer.apply(
+      new CustomerRegisteredEvent(id.getValue(), email.getValue(), firstName),
+    );
 
     return customer;
   }
