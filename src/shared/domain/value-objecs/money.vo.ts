@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
 import { DomainException } from '../exceptions/domain.exception';
 
 export class Money {

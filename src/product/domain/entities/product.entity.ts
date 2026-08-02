@@ -1,5 +1,6 @@
 import { AggregateRoot } from '../../../shared/domain/aggregate-root';
 import { DomainException } from '../../../shared/domain/exceptions/domain.exception';
+
 import { Money } from '../../../shared/domain/value-objecs/money.vo';
 import { ProductId } from '../value_objects/product-id.vo';
 import { Sku } from '../value_objects/sku.vo';

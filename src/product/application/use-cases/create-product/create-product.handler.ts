@@ -7,10 +7,8 @@ import {
   ProductRepository,
 } from '../../ports/product.respository.port';
 import { Sku } from '../../../domain/value_objects/sku.vo';
-import {
-  ApplicationException,
-  ApplicationExceptionCode,
-} from '../../../../shared/domain/exceptions/application.exception';
+import { ApplicationException, ApplicationExceptionCode } from '../../../../shared/domain/exceptions/application.exception';
+
 
 @CommandHandler(CreateProductCommand)
 export class CreateProductHandler implements ICommandHandler<

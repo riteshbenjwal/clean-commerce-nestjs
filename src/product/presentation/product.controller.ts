@@ -16,15 +16,15 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ListProductsQuery } from '../application/queries/list-products.query';
 import { Product } from '../domain/entities/product.entity';
 import { GetProductQuery } from '../application/queries/get-product.query';
-// import { DeleteProductCommand } from '../ application/use-cases/delete-product/delete-product.command';
 import { CreateProductCommand } from '../application/use-cases/create-product/create-product.command';
+import { DeleteProductCommand } from '../application/use-cases/delete-product/delete-product.command';
 
 @Controller('products')
 export class ProductsController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
-  ) {}
+  ) { }
 
   @Post()
   async create(@Body() dto: CreateProductDto): Promise<void> {
@@ -67,10 +67,10 @@ export class ProductsController {
     return ProductResponseDto.fromDomain(product);
   }
 
-  //   @Delete(':id')
-  //   async remove(@Param('id', new ParseUUIDPipe()) id: string): Promise<void> {
-  //     await this.commandBus.execute<DeleteProductCommand, void>(
-  //       new DeleteProductCommand(id),
-  //     );
-  //   }
+  @Delete(':id')
+  async remove(@Param('id', new ParseUUIDPipe()) id: string): Promise<void> {
+    await this.commandBus.execute<DeleteProductCommand, void>(
+      new DeleteProductCommand(id),
+    );
+  }
 }

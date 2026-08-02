@@ -4,14 +4,14 @@ import { Product } from '../../../../product/domain/entities/product.entity';
 import { Inject } from '@nestjs/common';
 
 import {
-  ApplicationException,
-  ApplicationExceptionCode,
-} from '../../../../shared/domain/exceptions/application.exception';
-import {
   PRODUCT_REPOSITORY,
   ProductRepository,
 } from '../../ports/product.respository.port';
 import { ProductId } from '../../../domain/value_objects/product-id.vo';
+import {
+  ApplicationException,
+  ApplicationExceptionCode,
+} from '../../../../shared/domain/exceptions/application.exception';
 
 @QueryHandler(GetProductQuery)
 export class GetProductHandler implements IQueryHandler<
