@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { Collection, Db } from 'mongodb';
-import { Inject } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { MONGO_DB } from '../../../shared/infrastructure/database/mongodb/mongo.provider';
 import { Product } from '../../../product/domain/entities/product.entity';
 import {
@@ -27,6 +27,7 @@ interface ProductDocument {
   updatedAt: Date;
 }
 
+@Injectable()
 export class MongoProductRepository implements ProductRepository {
   private readonly collection: Collection<ProductDocument>;
 

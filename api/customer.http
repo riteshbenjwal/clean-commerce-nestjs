@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:3000
+@customerId = replace-with-customer-uuid
+
+### List customers
+GET {{baseUrl}}/customers
+
+### Get customer by id
+GET {{baseUrl}}/customers/{{customerId}}
+
+### Register customer
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{
+  "email": "codex.customer@example.com",
+  "firstName": "Codex",
+  "lastName": "Tester",
+  "phone": "+919876543210"
+}
+
+### Delete customer by id
+DELETE {{baseUrl}}/customers/{{customerId}}

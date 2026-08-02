@@ -1,0 +1,30 @@
+@baseUrl = http://localhost:3000
+@productId = 0dde98a6-79b8-4158-a9ab-01f30d051894
+
+### List products
+GET {{baseUrl}}/products
+
+### List active products
+GET {{baseUrl}}/products?isActive=true
+
+### List products by price range
+GET {{baseUrl}}/products?minPrice=100&maxPrice=20000
+
+### Get product by id
+GET {{baseUrl}}/products/{{productId}}
+
+### Create product
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Codex Test Product",
+  "description": "Product created from api/product.http",
+  "sku": "CODEX-TEST-001",
+  "price": 99.99,
+  "currency": "USD",
+  "stock": 10
+}
+
+### Delete product by id
+DELETE {{baseUrl}}/products/{{productId}}
