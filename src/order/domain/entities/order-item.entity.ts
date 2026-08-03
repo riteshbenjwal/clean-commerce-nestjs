@@ -1,7 +1,7 @@
 import { Entity } from '../../../shared/domain/entity';
 import { DomainException } from '../../../shared/domain/exceptions/domain.exception';
-import { Money } from '../../../shared/domain/value-objecs/money.vo';
-import { UniqueId } from '../../../shared/domain/value-objecs/unique-id.vo';
+import { Money } from '../../../shared/domain/value-objects/money.vo';
+import { UniqueId } from '../../../shared/domain/value-objects/unique-id.vo';
 
 interface OrderItemProps {
   id: UniqueId;

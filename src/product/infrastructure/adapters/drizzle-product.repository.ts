@@ -11,7 +11,7 @@ import {
 import { products } from '../../../shared/infrastructure/database/postgres/schema';
 import { Sku } from '../../domain/value_objects/sku.vo';
 import { ProductId } from '../../domain/value_objects/product-id.vo';
-import { Money } from '../../../shared/domain/value-objecs/money.vo';
+import { Money } from '../../../shared/domain/value-objects/money.vo';
 
 @Injectable()
 export class DrizzleProductRepository implements ProductRepository {

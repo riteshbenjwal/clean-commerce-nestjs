@@ -14,7 +14,7 @@ import {
   ApplicationException,
   ApplicationExceptionCode,
 } from '../../../../shared/domain/exceptions/application.exception';
-import { Money } from '../../../../shared/domain/value-objecs/money.vo';
+import { Money } from '../../../../shared/domain/value-objects/money.vo';
 
 @CommandHandler(PlaceOrderCommand)
 export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand> {

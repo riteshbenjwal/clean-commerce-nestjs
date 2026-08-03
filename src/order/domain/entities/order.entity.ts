@@ -1,6 +1,6 @@
 import { AggregateRoot } from '../../../shared/domain/aggregate-root';
 import { DomainException } from '../../../shared/domain/exceptions/domain.exception';
-import { Money } from '../../../shared/domain/value-objecs/money.vo';
+import { Money } from '../../../shared/domain/value-objects/money.vo';
 import { OrderCancelledEvent } from '../events/order-cancelled.event';
 import { OrderConfirmedEvent } from '../events/order-confirmed.event';
 import { OrderDeliveredEvent } from '../events/order-delivered.event';

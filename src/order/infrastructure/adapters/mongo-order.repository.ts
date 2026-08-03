@@ -2,8 +2,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Collection, Db } from 'mongodb';
 import { MONGO_DB } from '../../../shared/infrastructure/database/mongodb/mongo.provider';
-import { Money } from '../../../shared/domain/value-objecs/money.vo';
-import { UniqueId } from '../../../shared/domain/value-objecs/unique-id.vo';
+import { Money } from '../../../shared/domain/value-objects/money.vo';
+import { UniqueId } from '../../../shared/domain/value-objects/unique-id.vo';
 import { OrderRepositoryPort } from '../../application/ports/order.repository.port';
 import { Order } from '../../domain/entities/order.entity';
 import { OrderItem } from '../../domain/entities/order-item.entity';

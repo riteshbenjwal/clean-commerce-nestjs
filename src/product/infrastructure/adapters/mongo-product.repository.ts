@@ -11,7 +11,7 @@ import {
 } from '../../application/ports/product.respository.port';
 import { ProductId } from '../../domain/value_objects/product-id.vo';
 import { Sku } from '../../domain/value_objects/sku.vo';
-import { Money } from '../../../shared/domain/value-objecs/money.vo';
+import { Money } from '../../../shared/domain/value-objects/money.vo';
 
 interface ProductDocument {
   _id: string;

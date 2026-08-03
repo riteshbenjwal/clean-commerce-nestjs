@@ -11,8 +11,8 @@ import { and, eq, notInArray } from 'drizzle-orm';
 import { ShippingAddress } from '../../domain/value-objects/shipping-address.vo';
 import { OrderId } from '../../domain/value-objects/order-id.vo';
 import { OrderStatus } from '../../domain/value-objects/order-status.vo';
-import { Money } from '../../../shared/domain/value-objecs/money.vo';
-import { UniqueId } from '../../../shared/domain/value-objecs/unique-id.vo';
+import { Money } from '../../../shared/domain/value-objects/money.vo';
+import { UniqueId } from '../../../shared/domain/value-objects/unique-id.vo';
 import {
   orderItems,
   orders,
