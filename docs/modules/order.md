@@ -1,6 +1,6 @@
 # Order Module
 
-The Order module is the richest example in this codebase: it owns the order lifecycle, talks to Customer and Product through **ports**, persists via a repository port, and emits domain events for side effects (notifications).
+The Order module is the richest example in this codebase: it owns the order lifecycle, talks to Customer and Product through **ports**, persists via a repository port, emits domain events for notifications, and runs a **saga** that auto-confirms an order when Payment completes.
 
 ## Folder map
 
@@ -14,7 +14,7 @@ src/order/
     queries/              # get-order, list-orders
     ports/                # OrderRepositoryPort, CustomerPort, ProductPort
     events/               # @EventsHandler for each domain event
-    sagas/                # OrderFulfillmentSaga (stub / future payment flow)
+    sagas/                # OrderFulfillmentSaga (PaymentCompleted → ConfirmOrder)
   domain/
     entities/             # Order (aggregate), OrderItem
     value-objects/        # OrderId, OrderStatus, ShippingAddress
@@ -34,6 +34,7 @@ flowchart TB
     PH["PlaceOrderHandler<br/>+ other command handlers"]
     QH["Get/List query handlers"]
     EH["Order* event handlers"]
+    Saga["OrderFulfillmentSaga"]
     ORP["ORDER_REPOSITORY port"]
     CP["CUSTOMER port"]
     PP["PRODUCT port"]
@@ -52,6 +53,10 @@ flowchart TB
     PA["ProductAdapter"]
   end
 
+  subgraph PaymentBC["Payment module"]
+    PCE["PaymentCompletedEvent"]
+  end
+
   OC --> PH
   OC --> QH
   PH --> O
@@ -62,10 +67,14 @@ flowchart TB
   O --> VOs
   O --> DEs
   DEs --> EH
+  PCE --> Saga
+  Saga -->|"ConfirmOrderCommand"| PH
   ORP --> DRA
   CP --> CA
   PP --> PA
 ```
+
+`ORDER_REPOSITORY` is **exported** so Payment’s `OrderPricingAdapter` can load order totals without owning Order’s domain model.
 
 ---
 
@@ -120,7 +129,8 @@ Wiring in `order.module.ts`:
 - `imports: [CustomerModule, ProductModule]` — so repository tokens are available
 - `CUSTOMER` → `CustomerAdapter`
 - `PRODUCT` → `ProductAdapter`
-- `ORDER_REPOSITORY` → `DrizzleOrderRepository`
+- `ORDER_REPOSITORY` → `DrizzleOrderRepository` (exported)
+- `OrderFulfillmentSaga` registered in `providers`
 
 **Hexagonal idea:** Order's application layer depends on *abstractions*. Tomorrow `CustomerAdapter` could call an HTTP API or gRPC instead of the in-process repository — the handler stays the same.
 
@@ -180,6 +190,8 @@ sequenceDiagram
 6. **Publish events** with `order.commit()`
 
 Domain never talks to Customer or Product modules. Cross-context checks stay in the application handler via ports.
+
+After place-order, the shopper typically pays via **[Payment](./payment.md)** (`POST /payments`). Confirmation can then happen automatically through the saga (below), or still via `PATCH /orders/:id/confirm` manually.
 
 ---
 
@@ -285,23 +297,46 @@ Example: `OrderPlacedHandler` injects `NOTIFICATION_SERVICE` and emails the cust
 
 ---
 
-## Saga (future)
+## Saga: Payment → auto-confirm
 
-`OrderFulfillmentSaga` is currently commented out. The intended pattern:
+`OrderFulfillmentSaga` is **active** and registered in `OrderModule`. It listens for Payment’s domain event and dispatches an Order command:
+
+```ts
+@Saga()
+paymentCompleted = (events$: Observable<any>): Observable<ICommand> => {
+  return events$.pipe(
+    ofType(PaymentCompletedEvent),
+    map((event) => new ConfirmOrderCommand(event.orderId)),
+  );
+};
+```
 
 ```mermaid
 sequenceDiagram
-  participant Payment as PaymentCompletedEvent
+  participant Payment as Payment.complete()
+  participant Bus as EventBus / CommandBus
   participant Saga as OrderFulfillmentSaga
-  participant Bus as CommandBus
   participant Confirm as ConfirmOrderHandler
+  participant Order as Order.confirm()
+  participant EH as OrderConfirmedHandler
 
-  Payment->>Saga: ofType(PaymentCompletedEvent)
+  Payment->>Bus: PaymentCompletedEvent (via commit)
+  Bus->>Saga: ofType(PaymentCompletedEvent)
   Saga->>Bus: ConfirmOrderCommand(orderId)
-  Bus->>Confirm: execute → order.confirm()
+  Bus->>Confirm: execute
+  Confirm->>Order: confirm()
+  Order->>EH: OrderConfirmedEvent → email
 ```
 
-Sagas listen to events and emit **commands** — useful for multi-step workflows across modules (payment → auto-confirm).
+**Why a saga instead of Payment calling Order?**
+
+- Payment owns “money collected”; Order owns “order confirmed”.
+- Sagas turn **facts** (events) into **intents** (commands) without coupling Payment’s handlers to Order’s aggregate.
+- You can extend the same pattern later: `PaymentCompleted` → also `ReserveInventoryCommand`, or `OrderCancelled` → `RefundPaymentCommand`.
+
+Manual `PATCH /orders/:id/confirm` still works (e.g. offline / admin flows).
+
+Full payment flow: **[Payment module](./payment.md)**.
 
 ---
 
@@ -313,15 +348,15 @@ Sagas listen to events and emit **commands** — useful for multi-step workflows
 | `CUSTOMER` | `CustomerPort` | `CustomerAdapter` | `CUSTOMER_REPOSITORY` |
 | `PRODUCT` | `ProductPort` | `ProductAdapter` | `PRODUCT_REPOSITORY` |
 
-There is also a `MongoOrderRepository` adapter in the tree for parity with other modules; the Nest module currently binds Drizzle.
+There is also a `MongoOrderRepository` adapter in the tree for parity with other modules; the Nest module currently binds Drizzle. Exporting the repository token lets Payment read pricing without duplicating order logic.
 
 ---
 
-## How the three modules collaborate on place-order
+## How modules collaborate on place-order + pay
 
 ```mermaid
 flowchart TB
-  Client["Client POST /orders"]
+  Client["Client"]
 
   subgraph OrderBC["Order bounded context"]
     Ctrl["OrderController"]
@@ -329,11 +364,13 @@ flowchart TB
     H["PlaceOrderHandler"]
     OrderDom["Order + OrderItem + VOs"]
     ORepo["OrderRepositoryPort"]
+    Saga["OrderFulfillmentSaga"]
   end
 
   subgraph Bridges["Anti-corruption adapters"]
     CA["CustomerAdapter"]
     PA["ProductAdapter"]
+    OPA["OrderPricingAdapter<br/>(in Payment)"]
   end
 
   subgraph CustomerBC["Customer BC"]
@@ -344,24 +381,45 @@ flowchart TB
     PRepo["ProductRepositoryPort"]
   end
 
+  subgraph PaymentBC["Payment BC"]
+    PayH["Create / Confirm payment"]
+    PCE["PaymentCompletedEvent"]
+  end
+
   Client --> Ctrl --> Cmd --> H
   H -->|"exists?"| CA --> CRepo
   H -->|"exists?"| PA --> PRepo
   H --> OrderDom
   H --> ORepo
+  Client --> PayH
+  PayH --> OPA --> ORepo
+  PayH --> PCE --> Saga -->|"ConfirmOrder"| H
 ```
 
 Mental model:
 
 1. **Order owns** order lifecycle and invariants.
-2. **Customer / Product own** their data.
-3. **Adapters** translate Order’s simple questions into Customer/Product repository calls.
-4. Order domain stays free of Customer/Product types.
+2. **Customer / Product own** their data; **Payment owns** checkout.
+3. **Adapters** translate simple questions into other modules’ repository calls.
+4. **Saga** connects Payment’s event to Order’s confirm command.
+5. Order domain stays free of Customer/Product/Payment entity types.
+
+---
+
+## Future extensions
+
+| Idea | Approach |
+|------|----------|
+| Inventory checks on place | New `STOCK` port + adapter; reject if insufficient |
+| Auto-ship after payment | Extend saga: after confirm, or listen to `OrderConfirmedEvent` |
+| Cancel → refund | Saga: `OrderCancelledEvent` → `RefundPaymentCommand` |
+| Mongo orders | Bind `MongoOrderRepository` via `DATABASE` factory like Product |
 
 ---
 
 ## Related docs
 
 - [Architecture overview](../architecture.md)
+- [Payment module](./payment.md)
 - [Product module](./product.md)
 - [Customer module](./customer.md)

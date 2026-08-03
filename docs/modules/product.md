@@ -161,8 +161,22 @@ flowchart LR
 
 ---
 
+## Future extensions
+
+| Idea | Approach |
+|------|----------|
+| Product domain events | `apply(ProductCreatedEvent)` + `@EventsHandler` (folder already reserved) |
+| Stock reservation | Emit events / expose a stock port consumed by Order or Inventory |
+| Price history / variants | New entities under the Product aggregate or a separate BC |
+| Same dual-DB for other modules | Copy the `useFactory` + `DATABASE` pattern |
+
+Order only asks Product “does this id exist?” via `ProductPort`. Richer catalog data for checkout line names is currently snapshotted on the order at place-time (and re-read for Stripe lines via Payment’s order-pricing adapter).
+
+---
+
 ## Related docs
 
 - [Architecture overview](../architecture.md)
 - [Order module](./order.md)
+- [Payment module](./payment.md)
 - [Customer module](./customer.md)

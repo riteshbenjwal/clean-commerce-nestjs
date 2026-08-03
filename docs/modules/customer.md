@@ -180,8 +180,22 @@ Details: [Order module — CustomerPort & ProductPort](./order.md#why-customerpo
 
 ---
 
+## Future extensions
+
+| Idea | Approach |
+|------|----------|
+| SMS / push notifications | New adapter for `NotificationPort`; keep token the same |
+| Console-only in tests/dev | Bind `ConsoleNotificationAdapter` via env |
+| Profile updates | New commands (`UpdateCustomerCommand`) + domain methods |
+| Soft-delete vs hard-delete | Domain rule on `Customer` + repository behavior |
+
+`NOTIFICATION_SERVICE` is the shared side-effect port Order (and later Payment) should use for customer communication — do not add a second email client inside Order.
+
+---
+
 ## Related docs
 
 - [Architecture overview](../architecture.md)
 - [Order module](./order.md)
+- [Payment module](./payment.md)
 - [Product module](./product.md)
