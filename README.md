@@ -17,6 +17,18 @@ Infrastructure database adapters, providers, logging, external integrations
 
 The domain layer contains the business model and should not depend on databases, HTTP, queues, or third-party SDKs. Infrastructure details live outside the domain and are connected through ports.
 
+### Design docs (with diagrams)
+
+Full write-ups with Mermaid architecture and sequence diagrams (render on GitHub):
+
+| Doc | Description |
+|-----|-------------|
+| [docs/README.md](./docs/README.md) | Docs index |
+| [docs/architecture.md](./docs/architecture.md) | Layers, CQRS, ports, value objects, request lifecycle |
+| [docs/modules/order.md](./docs/modules/order.md) | Order lifecycle, CustomerPort & ProductPort, events |
+| [docs/modules/product.md](./docs/modules/product.md) | Catalog module |
+| [docs/modules/customer.md](./docs/modules/customer.md) | Customers & notifications |
+
 ## Main patterns
 
 ### Clean Architecture
@@ -132,6 +144,7 @@ HTTP request examples are available in:
 ```txt
 api/product.http
 api/customer.http
+api/order.http
 ```
 
 These files can be used with VS Code REST Client, Thunder Client, or similar tools.
