@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:3000
+@orderId = replace-with-order-uuid
+@customerId = replace-with-customer-uuid
+@productId = replace-with-product-uuid
+
+### List orders
+GET {{baseUrl}}/orders
+
+### List orders by customer
+GET {{baseUrl}}/orders?customerId={{customerId}}
+
+### Get order by id
+GET {{baseUrl}}/orders/{{orderId}}
+
+### Place order
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "{{customerId}}",
+  "items": [
+    {
+      "productId": "{{productId}}",
+      "productName": "Codex Test Product",
+      "unitPrice": 99.99,
+      "currency": "USD",
+      "quantity": 1,
+      "discount": 0
+    }
+  ],
+  "shippingStreet": "123 Main St",
+  "shippingCity": "Austin",
+  "shippingState": "TX",
+  "shippingZipCode": "78701",
+  "shippingCountry": "US"
+}
+
+### Confirm order
+PATCH {{baseUrl}}/orders/{{orderId}}/confirm
+
+### Ship order
+PATCH {{baseUrl}}/orders/{{orderId}}/ship
+Content-Type: application/json
+
+{
+  "trackingNumber": "TRACK-001"
+}
+
+### Deliver order
+PATCH {{baseUrl}}/orders/{{orderId}}/deliver
+
+### Cancel order
+PATCH {{baseUrl}}/orders/{{orderId}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "Customer requested cancellation"
+}
