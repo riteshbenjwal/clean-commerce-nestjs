@@ -8,6 +8,8 @@ import { NOTIFICATION_SERVICE } from './application/ports/notification.port';
 // import { ConsoleNotificationAdapter } from './infrastructure/adapters/console-notification.adapter';
 import { EventHandlers } from './domain/events';
 import { NodemailerEmailAdapter } from './infrastructure/adapters/nodemailer-notification.adapter';
+import { ConfigService } from '@nestjs/config';
+import { MongoCustomerRepository } from './infrastructure/adapters/mongo-customer.repository';
 
 @Module({
   controllers: [CustomerController],
@@ -15,9 +17,24 @@ import { NodemailerEmailAdapter } from './infrastructure/adapters/nodemailer-not
     ...CommandHandlers,
     ...EventHandlers,
     ...QueryHandlers,
+    DrizzleCustomerRepository,
+    MongoCustomerRepository,
     {
       provide: CUSTOMER_REPOSITORY,
-      useClass: DrizzleCustomerRepository,
+      useFactory: (
+        configService: ConfigService,
+        mongoRepo: MongoCustomerRepository,
+        drizzleRepo: DrizzleCustomerRepository,
+      ) => {
+        return configService.get('DATABASE') === 'mongodb'
+          ? mongoRepo
+          : drizzleRepo;
+      },
+      inject: [
+        ConfigService,
+        MongoCustomerRepository,
+        DrizzleCustomerRepository,
+      ],
     },
     {
       provide: NOTIFICATION_SERVICE,
